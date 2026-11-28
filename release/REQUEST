@@ -1,3 +1,5 @@
 TestFlight release request
 2026-11-28: first loop (sign in, Talk, You, people, settings, pause, safety) on the hosted server.
 2026-11-28 (2): again with a date-based build number; build 130 was refused as lower than 2026112201.
+
+2026-11-28 (3): sign-in fix (sheets attach to the app window, not the Report overlay; age check time limit).
