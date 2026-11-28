@@ -80,8 +80,12 @@ jobs:
           curl -fsS -o /dev/null --max-time 20 -H "apikey: $SUPABASE_ANON_KEY" "https://$project.supabase.co/auth/v1/settings" \
             || { echo "::error::Project $project did not accept SUPABASE_ANON_KEY."; exit 3; }
           # TestFlight configuration: the Release build with the tester Report button (#61), as the scheme's archive uses.
-          # Old app reached build 55 under the same bundle id; stay above it.
-          build=$(( ${{ github.run_number }} + 100 ))
+          # App Store Connect refuses to process a build number below one already uploaded for the bundle id (the last
+          # owner-uploaded build is 2026112201). Date plus a two-digit counter (YYYYMMDDNN) stays above it and keeps rising:
+          # the run number modulo 100 separates releases on the same day.
+          build="$(date -u +%Y%m%d)$(printf '%02d' $(( ${{ github.run_number }} % 100 )))"
+          [ "$build" -gt 2026112201 ] || { echo "::error::build number $build is not above the last uploaded build 2026112201."; exit 3; }
+          echo "Build number $build"
           xcodebuild archive -project app/Presence.xcodeproj -scheme Presence -configuration TestFlight \
             -destination 'generic/platform=iOS' -archivePath "$CI_BUILD_ROOT/Presence.xcarchive" \
             -derivedDataPath "$CI_BUILD_ROOT/dd" -allowProvisioningUpdates \
